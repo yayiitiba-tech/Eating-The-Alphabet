@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Eating The Alphabet</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: #fff3cd;
+    padding: 20px;
+}
+
+h1 { color: #ff6f61; }
+
+#instruction {
+    font-size: 22px;
+    margin: 15px;
+}
+
+.letters {
+    display: grid;
+    grid-template-columns: repeat(13, 1fr);
+    gap: 6px;
+    max-width: 800px;
+    margin: auto;
+}
+
+.btn {
+    padding: 10px;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #ffd166;
+}
+
+.fruits {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.fruit {
+    width: 120px;
+    height: 120px;
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    background: white;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+}
+
+.fruit img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.success { color: green; font-weight: bold; }
+.error { color: red; font-weight: bold; }
+
+.record-btn {
+    background: #ef476f;
+    color: white;
+    margin-top: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<h1> Eating The Alphabet</h1>
+<p id="instruction">Pick a letter!</p>
+
+<div class="letters" id="letters"></div>
+<div class="fruits" id="fruits"></div>
+
+<div>
+<button class="btn record-btn" onclick="startRecording()">🎤 Record</button>
+<button class="btn" onclick="playRecording()">▶️ Play</button>
+</div>
+
+<script>
+// DATA WITH YOUR IMAGES
+const data = {
+A:{name:"Apple", img:"https://i.postimg.cc/WqqXJfC6/APPLE.png"},
+B:{name:"Banana", img:"https://i.postimg.cc/MXns4vHB/BANANA.png"},
+C:{name:"Cucumber", img:"https://i.postimg.cc/QVF6PHCT/CUCUMBER.png"},
+D:{name:"Date", img:"https://i.postimg.cc/V5J7Tdvb/DATE.png"},
+E:{name:"Endive", img:"https://i.postimg.cc/MXgs8qfT/ENDIVE.png"},
+F:{name:"Fig", img:"https://i.postimg.cc/7bjBywJG/FIG.png"},
+G:{name:"Grapefruit", img:"https://i.postimg.cc/hhNCqcQV/GRAPEFRUIT.png"},
+H:{name:"Huckleberry", img:"https://i.postimg.cc/bd46jpSQ/HUCKLEBERRY.png"},
+I:{name:"Indian Corn", img:"https://i.postimg.cc/JtSTWMHN/INDIAN-CORN.png"},
+J:{name:"Jicama", img:"https://i.postimg.cc/7bjBywJK/JICAM.png"},
+K:{name:"Kiwifruit", img:"https://i.postimg.cc/dDgWKwZX/KIWIFRUIT.png"},
+L:{name:"Lemon", img:"https://i.postimg.cc/HjFSCd8h/LEMON.png"},
+M:{name:"Melon", img:"https://i.postimg.cc/1f6vm2DM/MELON.png"},
+N:{name:"Nectarine", img:"https://i.postimg.cc/4mtWfqp8/NECTARINE.png"},
+O:{name:"Orange", img:"https://i.postimg.cc/Whr5NC0x/ORANGE.png"},
+P:{name:"Pumpkin", img:"https://i.postimg.cc/GHYXLVvZ/PUMPKIN.png"},
+Q:{name:"Quince", img:"https://i.postimg.cc/rKWfV3S2/QUINCE.png"},
+R:{name:"Rhubarb", img:"https://i.postimg.cc/crYFx2QW/RHUBARB.png"},
+S:{name:"Starfruit", img:"https://i.postimg.cc/3dpt8Vg3/STARFRUIT.png"},
+T:{name:"Tomato", img:"https://i.postimg.cc/WdvXh8nz/TOMATO.png"},
+U:{name:"Ugli Fruit", img:"https://i.postimg.cc/G4CqHKQs/UGLI-FRUIT.png"},
+V:{name:"Vegetable Marrow", img:"https://i.postimg.cc/3kTnd1B0/VEGETABLE-MARROW.png"},
+W:{name:"Watermelon", img:"https://i.postimg.cc/PCQKZD3D/WATERMELON.png"},
+X:{name:"Xigua", img:"https://i.postimg.cc/cvBTY39V/XIGUA.png"},
+Y:{name:"Yam", img:"https://i.postimg.cc/mPyVM9XJ/YAM.png"},
+Z:{name:"Zucchini", img:"https://i.postimg.cc/yDyn9RQM/ZUCCHINI.png"}
+};
+
+let target = "";
+
+// SPEAK
+function speak(text){
+    const msg = new SpeechSynthesisUtterance(text);
+    msg.rate = 0.9;
+    speechSynthesis.speak(msg);
+}
+
+// CREATE LETTERS
+const lettersDiv = document.getElementById("letters");
+
+Object.keys(data).forEach(letter=>{
+    const btn = document.createElement("button");
+    btn.className="btn";
+    btn.innerText=letter;
+    btn.onclick=()=>startRound(letter);
+    lettersDiv.appendChild(btn);
+});
+
+// START
+function startRound(letter){
+    target = data[letter];
+
+    document.getElementById("instruction").innerText =
+        letter + " is for " + target.name;
+
+    speak(letter + " is for " + target.name);
+
+    setTimeout(()=>{
+        document.getElementById("instruction").innerText =
+            "Tap the " + target.name;
+        speak("Tap the " + target.name);
+        generateOptions();
+    },1500);
+}
+
+// OPTIONS
+function generateOptions(){
+    const fruitsDiv = document.getElementById("fruits");
+    fruitsDiv.innerHTML="";
+
+    let options=[target];
+    let values=Object.values(data);
+
+    while(options.length<3){
+        let rand=values[Math.floor(Math.random()*values.length)];
+        if(!options.includes(rand)) options.push(rand);
+    }
+
+    options.sort(()=>Math.random()-0.5);
+
+    options.forEach(item=>{
+        const div=document.createElement("div");
+        div.className="fruit";
+
+        const img=document.createElement("img");
+        img.src=item.img;
+
+        div.appendChild(img);
+        div.onclick=()=>check(item);
+
+        fruitsDiv.appendChild(div);
+    });
+}
+
+// CHECK
+function check(item){
+    const instruction=document.getElementById("instruction");
+
+    if(item===target){
+        instruction.innerHTML="🎉 Great job!";
+        instruction.className="success";
+        speak("Great job!");
+
+        setTimeout(()=>{
+            instruction.className="";
+            instruction.innerText="Pick another letter!";
+            document.getElementById("fruits").innerHTML="";
+        },2000);
+
+    } else {
+        instruction.innerHTML="❌ Try again!";
+        instruction.className="error";
+        speak("Try again");
+    }
+}
+
+// RECORD
+let mediaRecorder, audioChunks=[], audioURL;
+
+async function startRecording(){
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    mediaRecorder = new MediaRecorder(stream);
+    audioChunks=[];
+
+    mediaRecorder.ondataavailable=e=>audioChunks.push(e.data);
+
+    mediaRecorder.onstop=()=>{
+        const blob=new Blob(audioChunks);
+        audioURL=URL.createObjectURL(blob);
+    };
+
+    mediaRecorder.start();
+
+    document.getElementById("instruction").innerText="Recording...";
+
+    setTimeout(()=>{
+        mediaRecorder.stop();
+        document.getElementById("instruction").innerText="Recording saved!";
+    },3000);
+}
+
+// PLAY
+function playRecording(){
+    if(!audioURL){ alert("Record first!"); return; }
+    new Audio(audioURL).play();
+}
+</script>
+
+</body>
+</html>
